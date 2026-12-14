@@ -26,7 +26,10 @@ The tests were approved by the user and are locked: a hook prevents changes to t
 
 ### 2. Reuse before creating
 Before writing a function, check whether the project already has something that does the same thing, or something very similar.
-- If `graphify-out/graph.json` exists, query the graph first: `graphify query "<what you need>"`, `graphify def NAME`, `graphify callers NAME`. Use `Grep` and `Glob` only to complete the search if needed.
+- If `graphify-out/graph.json` exists, use the graph first, with the graphify command recorded in section 9 "Tools" of `.claude/CLAUDE.project.md` (plain `graphify` if none is recorded):
+  - **if you know the name** of a function, class or file: `graphify def NAME`, `graphify outline FILE`, `graphify callers NAME`, `graphify callees NAME`, `graphify explain "NAME"`;
+  - **if you do not**: `graphify query "<what you need>" --exclude '^$'`, only to find candidate names, then the commands above. Its answer is often truncated: never treat it as a complete list.
+  Use `Grep` and `Glob` only to complete the search if needed.
 - Search by name, by domain keywords and by the libraries involved.
 - **If it exists, use it.**
 - **If it exists but is not enough**, consider extending or generalising it, without changing its behaviour for existing callers, instead of writing a modified copy.

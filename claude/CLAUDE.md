@@ -154,11 +154,16 @@ Graphify does not offer a real-time view of the build: the only visualisation is
 ## 4. Using the graph (only if graphify is installed)
 - **Do not read or explore the whole codebase** at the start of a session or a task.
 - **For each request**, identify the relevant files by querying the graph, then read **only** those files (or only the parts you need):
-  - `graphify query "<question in natural language>"`: where to start for a task;
-  - `graphify def NAME` and `graphify outline FILE`: where a symbol is defined and what a file contains;
-  - `graphify callers NAME` and `graphify callees NAME`: who uses a function and what it uses, to assess the impact of a change;
-  - `graphify importers FILE_OR_MODULE`: who depends on a module;
-  - `graphify tests NAME`: which tests cover a function.
+  - **If you know the name** of the function, class or file, use the precise commands. Their answers are short and complete, so do not use `query` for these questions:
+    - `graphify def NAME` and `graphify outline FILE`: where a symbol is defined and what a file contains;
+    - `graphify callers NAME` and `graphify callees NAME`: who uses a function and what it uses, to assess the impact of a change (add `--depth 2` for indirect callers);
+    - `graphify explain "NAME"`: everything a class or another node (e.g. a folder or a concept) is linked to;
+    - `graphify importers FILE_OR_MODULE`: who depends on a module;
+    - `graphify tests NAME`: which tests cover a function.
+    - If several symbols share the name, use `FILE:NAME` (e.g. `windows.py:from_bounds`).
+  - **If you do not know the name**, run `graphify query "<question in natural language>" --exclude '^$'` **only to find candidate names**, then continue with the precise commands. `--exclude '^$'` hides library and type nodes (e.g. `numpy`, `Path`), which have no source file.
+    - The answer of `query` is often truncated and without links: never treat it as a complete list, and do not raise `--budget` to get the rest.
+    - If the first results are not relevant, rephrase the question once with words likely to appear in the code, then use `Grep`.
 - `graphify-out/GRAPH_REPORT.md` is only for questions about the overall architecture: do not read it for every task.
 - If the graph does not contain what you are looking for (e.g. newly created files), use a targeted search with `Grep` or `Glob`.
 - If a graphify hook suggests using the graph instead of reading or searching files, follow the suggestion.

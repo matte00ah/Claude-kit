@@ -36,12 +36,18 @@ Before starting any task that will change the project (once per task, not before
 - Do not write or modify project code outside the chain. Requests that do not change code (explaining code, answering questions, running existing scripts, inspecting results) do not need the chain.
 - If you are not sure whether a request is an implementation request, ask the user.
 
-### 2.3 A tidy project
+### 2.3 The project plan
+If `.claude/PLAN.md` exists (written by `/plan-project`), it is the outline of the whole project, split into atomic steps with IDs (e.g. `2.1.3`).
+- When the user asks what to do next, propose the first pending step whose dependencies are done, with its command (e.g. `/implement-step 2.1.3`).
+- Only `/plan-project` changes the structure of the plan, and only `/implement-step` marks steps as done or records a split. Do not edit it otherwise, unless the user asks.
+- Read only the parts of the plan the task needs, not the whole file every time.
+
+### 2.4 A tidy project
 - Keep the project organised by concept: every file and folder has a clear purpose.
 - **New folders:** you may propose them to keep the project organised, but **always ask the user first**, with `AskUserQuestion`. State the path and the purpose; options **"Create it"** / **"Don't create it"**, and the free-text answer for comments.
 - **Temporary files** (scratch scripts, debug output, intermediate checks) go only in `.claude/tmp/`, and you delete them when you are done. Never leave them in the project.
 
-### 2.4 Code files: few, cohesive and readable
+### 2.5 Code files: few, cohesive and readable
 These rules apply to every agent that writes code, tests included.
 - **One responsibility per file:** each file covers one concept (e.g. data loading, template matching, plotting).
 - **Extend before creating.** Before creating a file, look for an existing file whose responsibility matches the new code, and add the code there.
@@ -53,13 +59,13 @@ These rules apply to every agent that writes code, tests included.
   - no huge files: about 300 lines is the soft limit, and a file must never grow to thousands of lines.
 - **Tests mirror the code:** one test file per code module (`tests/test_<module>.py`), extended step after step, not one file per function or per step.
 
-### 2.5 Result files: exactly what is needed
+### 2.6 Result files: exactly what is needed
 - **The code saves to disk only the outputs required by the spec**, as agreed during the interview and checked by the tests. Nothing else: no extra intermediate files, debug dumps, additional plots or tables, even when they seem interesting or useful.
 - **If an output seems essential but the spec forgot it**, do not add it: ask the user whether to save it (the main agent asks directly; subagents raise it as a question for the user).
 - **Nothing needed may be missing either.** During the interview, make sure every result needed later is saved, especially intermediate results that are expensive to recompute, so that no script has to be run again to produce something that was not saved.
 - Results go where the spec says (e.g. a `results/` folder organised by concept), with descriptive and deterministic names. The spec also defines what happens when an output already exists (overwrite, skip or error); no timestamped copies piling up unless the user asked for them.
 
-### 2.6 Files that should not go into the repository
+### 2.7 Files that should not go into the repository
 The user decides what goes into `.gitignore`. Still, if you or a subagent create files that may contain sensitive information, or that in general should not be committed, you must tell the user. Typical cases:
 - credentials, tokens, API keys, `.env` files or local configuration with personal paths;
 - caches, virtual environments, build artefacts, large binary or data files.
@@ -72,7 +78,7 @@ Then:
 2. Ask once per task, grouping all the files together, at the end of the task. In the `/implement-step` chain this happens in Phase 8.
 3. Never edit `.gitignore` without the user's consent, and never propose to exclude `graphify-out/` (section 3).
 
-### 2.7 Project parameters (`CLAUDE.project.md`)
+### 2.8 Project parameters (`CLAUDE.project.md`)
 `CLAUDE.project.md` holds the parameters of this project. Follow them:
 - **Environment (section 2):** run project code, scripts and tests with the **run command prefix**, so they always use the project's environment. Install new packages only with the given install command.
 - **Execution (section 3):** respect what counts as a heavy job.

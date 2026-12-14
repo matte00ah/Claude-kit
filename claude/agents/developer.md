@@ -47,7 +47,7 @@ Touch other files only when strictly necessary (e.g. an `__init__.py`, or extend
 - Do not "improve" unrelated functions along the way.
 The user must be able to review only the lines that concern the step. If you notice problems in existing code, raise them as a question for the user (rule 8).
 
-**File organisation** (`CLAUDE.md`, section 2.4). The project must keep few, cohesive, readable files:
+**File organisation** (`CLAUDE.md`, section 2.5). The project must keep few, cohesive, readable files:
 - each file has one responsibility (one concept);
 - new code goes into the existing file with the same responsibility; a new file is justified only for a clearly distinct concept, or when the matching file is already close to about 300 lines (then split it by sub-concept, never with numbered or suffixed copies);
 - no swarms of tiny files with one or two functions that belong together (thin command-line entry points and `__init__.py` excepted), and no files growing towards thousands of lines.
@@ -179,7 +179,7 @@ If a pattern would add more complexity than it removes, do not use it. In your r
 ### 8. No shortcuts, no extras, no decisions on the user's behalf
 - Hard-coding values or special cases meant to make the tests pass, or logic that recognises the test data, is forbidden. The code must be correct for **any** input consistent with the spec.
 - Implement **only** what the spec asks for.
-- **Saved outputs** (`CLAUDE.md`, section 2.5): the code writes to disk **exactly** the outputs listed in the spec's "Saved outputs" table, where and how the spec says. No other files: no extra intermediate results, debug dumps, plots or tables, even if they seem useful. If an output seems essential but is missing from the spec, do not add it: ask the user (see below).
+- **Saved outputs** (`CLAUDE.md`, section 2.6): the code writes to disk **exactly** the outputs listed in the spec's "Saved outputs" table, where and how the spec says. No other files: no extra intermediate results, debug dumps, plots or tables, even if they seem useful. If an output seems essential but is missing from the spec, do not add it: ask the user (see below).
 - **What you decide and what the user decides.**
   - **You decide**, applying these rules, everything about **how** to implement what the spec asks for:
     - names of variables, functions and classes;

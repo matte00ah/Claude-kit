@@ -1,6 +1,7 @@
 ---
 title: <short title of the step>
 type: new          # new | change
+plan-step:         # step ID in .claude/PLAN.md, if any
 status: spec-ready   # spec-ready | tests-written | tests-approved | implemented | verified
 created: YYYY-MM-DD HH:MM
 ---

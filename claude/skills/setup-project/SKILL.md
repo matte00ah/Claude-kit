@@ -62,7 +62,7 @@ Ask the three fields of section 1.
    - **"Create a self-contained environment inside the project"**: e.g. `python -m venv .venv`, `uv venv .venv`, or `conda create -p ./.conda python=<version>` if the user prefers conda;
    - **"Create a new named conda environment"**: `conda create -n <name> python=<version>`;
    - **"No virtual environment"**.
-   If the user chose to create one: state the exact command, run it, and offer to install the packages listed in the detected environment files. The environment folder inside the project counts as an approved new folder. Then ask, as in `.claude/CLAUDE.md` section 2.6, whether to add it to `.gitignore` (recommended: yes).
+   If the user chose to create one: state the exact command, run it, and offer to install the packages listed in the detected environment files. The environment folder inside the project counts as an approved new folder. Then ask, as in `.claude/CLAUDE.md` section 2.7, whether to add it to `.gitignore` (recommended: yes).
 3. **Run command prefix** and **Install new packages with:** propose the values derived from the environment (e.g. `conda run -n my-env python` and `conda run -n my-env python -m pip install <pkg>`; `.venv/Scripts/python` on Windows or `.venv/bin/python` on Linux and macOS, with forward slashes). Then check that the environment works: `<run command prefix> --version`.
 4. **Target platforms.**
 5. If section 9 says graphify is installed, but the environment has changed, tell the user that `/build-graph` can reinstall it in the new environment.

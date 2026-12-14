@@ -43,7 +43,7 @@ Parameters missing there are in the spec's "Project setup" section. Run the test
    - descriptive names in English, consistent with the project;
    - one behaviour per test;
    - Arrange / Act / Assert structure.
-6. **Location and organisation** (`CLAUDE.md`, section 2.4):
+6. **Location and organisation** (`CLAUDE.md`, section 2.5):
    - in the test files listed in the spec's "Implementation plan";
    - tests mirror the code: one test file per code module (`tests/test_<module>.py`). If the module already has a test file, add the new tests there instead of creating a new file; never one file per function or per step;
    - do not create folders that are not in the plan;
@@ -93,8 +93,8 @@ SPEC ISSUES: <list or "none">
    - **design patterns** (rule 5): applied where they solve a real problem of the step, without needless complexity;
    - **command-line scripts** (rule 6): one job, minimal parameters with sensible defaults, logic in importable functions, clear `--help`;
    - **naming** (rule 7): short file names that describe the job, with no references to plan steps, tickets or versions; functions starting with a verb;
-   - **file organisation** (rule 3 and `CLAUDE.md`, section 2.4): new code added to existing files with the same responsibility, new files only for distinct concepts or to split files that are too large, no tiny files with one or two functions, no new folders outside the plan, no scratch files left in the project;
-   - **saved outputs** (rule 8 and `CLAUDE.md`, section 2.5): the code writes exactly the outputs listed in the spec, and nothing else.
+   - **file organisation** (rule 3 and `CLAUDE.md`, section 2.5): new code added to existing files with the same responsibility, new files only for distinct concepts or to split files that are too large, no tiny files with one or two functions, no new folders outside the plan, no scratch files left in the project;
+   - **saved outputs** (rule 8 and `CLAUDE.md`, section 2.6): the code writes exactly the outputs listed in the spec, and nothing else.
 6. **Uncovered edge cases.** If you notice a relevant edge case covered by neither the spec nor the tests, report it as an observation. It is not a reason to reject the work.
 
 **Final response:**

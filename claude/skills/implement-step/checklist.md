@@ -31,7 +31,7 @@ The technical items are **for you**: turn them into simple questions, and ask on
   - absolute or relative paths;
   - Windows or Linux separators.
 - **If the output already exists:** overwrite, append, or raise an error?
-- **Which outputs to save** (`CLAUDE.md`, section 2.5):
+- **Which outputs to save** (`CLAUDE.md`, section 2.6):
   - exactly the results the user needs, and nothing more;
   - is any result needed later missing? In particular, intermediate results that are expensive to recompute;
   - where they go (which folder), with which names, in which format.
@@ -63,7 +63,7 @@ For each one the behaviour must be clear: an error (of which type?), the item sk
 ## 5. Scope and size
 - Does the plan respect the limits: ≤ 3 files, ≈ ≤ 200 lines, one main behaviour?
 - Is it clear what stays out?
-- Does the plan follow the file-organisation rules (`CLAUDE.md`, section 2.4): existing files extended where the concept matches, new files only for distinct concepts or to split files that are too large?
+- Does the plan follow the file-organisation rules (`CLAUDE.md`, section 2.5): existing files extended where the concept matches, new files only for distinct concepts or to split files that are too large?
 - Does the plan need new folders? They must be approved by the user.
 - Are there interactions with existing code (callers, shared formats, backward compatibility)?
 - Do previous steps in the changelog impose constraints?

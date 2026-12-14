@@ -4,6 +4,7 @@ A ready-made set of instructions, skills, agents and hooks that turns [Claude Co
 
 What you get in a project:
 - **Test-driven, step-by-step development** with `/implement-step`: you describe what you want in plain words, Claude interviews you to clarify it, a dedicated agent writes the tests, you approve them, another agent writes the code, and the work is verified and logged.
+- **A project plan made of atomic steps** with `/plan-project`, implemented one by one and kept up to date as steps are completed.
 - **Small, reviewable increments**: each step touches only a few files, so you review a few lines at a time instead of thousands.
 - **High-quality code by default**: reuse of existing code, clean-code rules, design patterns, minimal command-line interfaces, clear naming and concise docstrings.
 - **Token-efficient navigation** with [graphify](https://github.com/Graphify-Labs/graphify): the codebase becomes a knowledge graph, so Claude opens only the files a task needs, and the graph stays up to date automatically.
@@ -41,16 +42,17 @@ Then open the project with Claude Code. In the first session Claude checks wheth
 Right after installing the kit, open the project with Claude Code and run, in this order:
 
 1. **`/setup-project`** — fills in the project parameters (`.claude/CLAUDE.project.md`) through a short interview in the chat: Python environment, where and how heavy jobs run (with an optional cluster manager such as SLURM), project layout, external paths, test command, results conventions. It can also create the virtual environment for you, for example a self-contained one inside the project folder. Do this **first**: graphify is a Python package, and it is installed into the environment defined here.
-2. **`/build-graph`** — installs graphify (after asking you) and builds the knowledge graph of your codebase. If graphify has just been installed, start a new session and run `/build-graph` again to build the graph. Later, run it whenever you want to update or rebuild the graph on demand.
-3. **`/implement-step`** — start implementing, as described below.
+2. **`/build-graph`** *(optional)* — installs graphify (after asking you) and builds the knowledge graph of your codebase. Skip it if you do not want graphify: everything else works without it, with Claude using targeted file searches instead of the graph. If graphify has just been installed, start a new session and run `/build-graph` again to build the graph. Later, run it whenever you want to update or rebuild the graph on demand.
+3. **`/plan-project`** — run it after building the graph (or right after `/setup-project`, if you skipped graphify). It builds the project plan (`.claude/PLAN.md`) through a short interview: the problem, the approach, the macro components and, inside them, the atomic steps to implement one at a time. It stays at outline level: the technical details of each step are decided later, in that step's own interview. Run it again whenever you want to revise the plan.
+4. **`/implement-step <step ID>`** — implement the steps of the plan one by one, e.g. `/implement-step 1.1.1`, as described below. When a step is done, it is marked as such in the plan, and Claude tells you which step comes next.
 
 You can run `/setup-project` again at any time to review or change the parameters. It asks about every field, and each question has a *Skip* option. To fill in a single section or field, name it after the command, e.g. `/setup-project external paths` or `/setup-project run command prefix`.
 
 ### Implementing a step
 ```
-/implement-step <description of step to implement>
+/implement-step <step ID from the plan, or description of step to implement>
 ```
-Describe **what** you want, not how: for example, *"Find the occurrences of a template in all the images of a folder and save positions and confidence to a JSON file"*. The chain then runs as follows:
+With a plan, pass the step ID (e.g. `/implement-step 2.1.3`): Claude reads the step from `.claude/PLAN.md`. Without a plan, or for something not in it, describe **what** you want, not how: for example, *"Find the occurrences of a template in all the images of a folder and save positions and confidence to a JSON file"*. The chain then runs as follows:
 
 1. **Interview.** Claude asks targeted questions in the chat, as clickable options, to clear up ambiguities, edge cases and design choices. If the step is too large, it proposes splitting it into smaller steps.
 2. **Tests.** The `test-writer` agent writes tests that fail until the feature exists.
@@ -78,6 +80,7 @@ your-project/
 ├── .claude/              ← installed by the kit
 │   ├── CLAUDE.md         ← kit instructions (marked block) + your own rules
 │   ├── CLAUDE.project.md ← project parameters, filled in over time
+│   ├── PLAN.md           ← project plan, with the status of every step
 │   └── …                 ← agents, skills, hooks, scripts
 ├── CHANGELOG.md          ← one entry per completed step
 ├── graphify-out/         ← knowledge graph (if graphify is installed)
@@ -101,6 +104,9 @@ claude-kit/
     │   └── SKILL.md               /setup-project: fill in the project parameters
     ├── skills/build-graph/
     │   └── SKILL.md               /build-graph: set up graphify and build the graph
+    ├── skills/plan-project/
+    │   ├── SKILL.md               /plan-project: build or revise the project plan
+    │   └── plan-format.md         format of PLAN.md
     ├── skills/implement-step/
     │   ├── SKILL.md               the /implement-step chain
     │   ├── spec-template.md       structure of the temporary spec

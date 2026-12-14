@@ -17,6 +17,7 @@ Log of the steps implemented with the implement-step chain (most recent first).
 ```markdown
 ## <Short title of the step> (YYYY-MM-DD HH:MM)
 
+- **Plan step**: <step ID in .claude/PLAN.md; omit this line if the step is not in the plan>
 - **Specifications**: <very short summary of the user's request, 1–2 lines>
   - <question> → <answer>
   - <question> → <answer> (delegated)

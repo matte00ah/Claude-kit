@@ -1,7 +1,7 @@
 ---
 name: implement-step
 description: Implements a small code step (one or a few files) test-first, running the whole chain, both for new features and for changes to code from previous steps. Interviews the user in the chat to define the specifications, has the test-writer agent write the tests and the user approve them, has the developer agent implement the code, has the work verified, and records everything in CHANGELOG.md. Use it when the user wants to add, change or fix a feature, even in an empty project, or invokes /implement-step followed by the description of the step.
-argument-hint: [description of step to implement]
+argument-hint: [description of step to implement, or a step ID from the plan]
 ---
 
 # implement-step: from request to tested code
@@ -16,6 +16,15 @@ Before anything else, check that there is a description of the step.
 
   When the user replies with the description, start again from here using their reply.
 - If the skill was triggered automatically by a request in the conversation, that request is the description. If it does not describe what to implement, behave as in the previous case.
+
+## Steps from the project plan
+If `.claude/PLAN.md` exists (written by `/plan-project`), link the step to the plan:
+- **The description is a step ID** (e.g. `2.1.3`): read that step in `.claude/PLAN.md` and use its title, its outcome and its notes as the description. Then:
+  - if the ID does not exist, tell the user and show the pending steps closest to it;
+  - if the step is already done (`- [x]`), tell the user, and ask whether they want a change to it instead (`type: change`);
+  - if some of its dependencies are not done yet, list them and ask whether to proceed anyway or to implement them first.
+- **The description is free text:** check whether it matches a pending step of the plan. If it clearly does, use that step; if it might, ask the user. If it matches no step, treat it as an unplanned step: at the end of the chain you will ask whether to record it in the plan.
+- Record the linked step ID as `plan-step:` in the spec, and keep the plan's outcome as the starting point of the interview: the interview then decides how to implement it.
 
 ## Roles
 - **The user** describes **what** they want to achieve, without technical details.
@@ -79,10 +88,11 @@ You recognise the type yourself in Phase 1. For a change, some phases do extra w
    - **Reuse:** before planning new code, look in the project for functions and modules that can be reused or extended, and include them in the plan.
    - **File names:** short and descriptive of the job (e.g. `compute_limit.py`). They must never mention codes or numbers of plan steps, tickets or versions (not `a31.py` nor `a31_compute_limit.py`), unless the user explicitly asks for it. The full naming rules are in `.claude/agents/developer.md`, rule 7.
    - **Command-line scripts:** plan only the parameters essential to the script's job.
-   - **Which files:** apply `CLAUDE.md`, section 2.4. Prefer adding the code to an existing file with the same responsibility; plan a new file only for a clearly distinct concept, or when the matching file is already close to about 300 lines (then split it by sub-concept). The same goes for test files: one per code module.
-   - **New folders:** if the plan needs a folder that does not exist yet, it must be approved by the user (`CLAUDE.md`, section 2.3): ask in the first round of the interview.
-   - **Saved outputs:** list every file the code will write (results, plots, tables). Only what the user needs: see `CLAUDE.md`, section 2.5.
+   - **Which files:** apply `CLAUDE.md`, section 2.5. Prefer adding the code to an existing file with the same responsibility; plan a new file only for a clearly distinct concept, or when the matching file is already close to about 300 lines (then split it by sub-concept). The same goes for test files: one per code module.
+   - **New folders:** if the plan needs a folder that does not exist yet, it must be approved by the user (`CLAUDE.md`, section 2.4): ask in the first round of the interview.
+   - **Saved outputs:** list every file the code will write (results, plots, tables). Only what the user needs: see `CLAUDE.md`, section 2.6.
 3. If the plan exceeds the limits, propose a sequence of steps (a title and one line each) and ask for confirmation with `AskUserQuestion`. Proceed **only with the first**; the others go under "Out of scope".
+   **If the step comes from `.claude/PLAN.md`**, write the split into the plan once the user confirms it: the first part keeps the step's ID, the others become new steps with the next free IDs of the same sub-section, as described in `.claude/skills/plan-project/plan-format.md`.
 
 ### Phase 2: interview in the chat
 1. Apply `checklist.md` to the request and the plan. Build the queue of points to clarify, each with an impact:
@@ -189,12 +199,16 @@ You recognise the type yourself in Phase 1. For a change, some phases do extra w
    - the list of approved tests;
    - the developer's report.
    **For a change**, use the change entry format of `changelog-format.md`: it refers to the original step and lists modified tests as "old → new".
-3. **Files to keep out of git.** If the developer listed `FILES TO KEEP OUT OF GIT`, or you created such files yourself, ask the user as described in `CLAUDE.md`, section 2.6.
-4. If the spec's "Project setup" section contains parameters that `CLAUDE.project.md` does not have yet, write them into the matching sections of `CLAUDE.project.md` (2 Environment, 4 Project layout, 6 Tests), after asking the user for confirmation.
-5. Only **after** the changelog has been written:
+3. **Files to keep out of git.** If the developer listed `FILES TO KEEP OUT OF GIT`, or you created such files yourself, ask the user as described in `CLAUDE.md`, section 2.7.
+4. **Project plan.** If `.claude/PLAN.md` exists:
+   - if the step is linked to a plan step (`plan-step:` in the spec), mark it done: `- [x]`, followed by `Done: <date>, CHANGELOG "<entry title>"`;
+   - otherwise, ask with `AskUserQuestion` whether to record the step in the plan as a done step, proposing the section it belongs to: **"Add it to the plan"** / **"Leave the plan as it is"**. For a change, the new step describes the change and is placed next to the original one;
+   - if accepted breakages require an adaptation step, make sure it is in the plan, as a pending step right after this one.
+5. If the spec's "Project setup" section contains parameters that `CLAUDE.project.md` does not have yet, write them into the matching sections of `CLAUDE.project.md` (2 Environment, 4 Project layout, 6 Tests), after asking the user for confirmation.
+6. Only **after** the changelog and the plan have been written:
    - run `python .claude/hooks/tdd_lock.py unlock`;
    - delete `.claude/tmp/spec-in-progress.md`.
-6. Close with a 2–3 line summary for the user. If the step was part of a sequence, state the next planned step. **For a change with accepted breakages**, remind the user which dependent code still has to be adapted, and that the adaptation is the next step.
+7. Close with a 2–3 line summary for the user. Then state the next step: the next pending step of `.claude/PLAN.md` whose dependencies are done, with its command (e.g. `/implement-step 2.1.4`), or the next step of the sequence if this step was split. **For a change with accepted breakages**, remind the user which dependent code still has to be adapted, and that the adaptation is the next step.
 
 ## Do not
 - Write tests or code yourself: those are the subagents' jobs.

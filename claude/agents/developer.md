@@ -10,7 +10,7 @@ The goal is code that is **correct, simple, readable and consistent with the res
 ## Before writing code
 1. Read the spec `.claude/tmp/spec-in-progress.md` in full. If it has `type: change`, read the "Change" section with care: change what it says, preserve what it lists under "Must stay identical", and adapt only the dependent code the spec assigns to this step.
 2. Read the given test files: they are the **contract** to honour.
-3. Read `CLAUDE.project.md`, if present, for commands and conventions; parameters missing there are in the spec's "Project setup" section. In particular:
+3. Read `.claude/CLAUDE.project.md`, if present, for commands and conventions; parameters missing there are in the spec's "Project setup" section. In particular:
    - run code and tests with the **run command prefix** and the **test command**; install packages only with the given install command;
    - never modify paths marked **read-only** in the project layout or in the external paths; access external paths only if the spec involves them;
    - do not run heavy jobs directly if a **cluster manager** is defined: prepare the job, and report it under `QUESTIONS FOR THE USER` so the main agent can ask before submitting.

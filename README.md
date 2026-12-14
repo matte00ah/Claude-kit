@@ -26,10 +26,12 @@ python claude-kit/install.py path/to/your/project
 The installer:
 - copies agents, skills, hooks and scripts into the project's `.claude/` folder;
 - adds the kit hooks to `.claude/settings.json`, keeping any settings and hooks already there;
-- writes the kit instructions into a marked block at the top of `CLAUDE.md`, keeping any content you already have in that file;
-- creates `CLAUDE.project.md`, only if the project does not have one.
+- writes the kit instructions into a marked block at the top of `.claude/CLAUDE.md`, keeping any content you already have in that file;
+- creates `.claude/CLAUDE.project.md`, only if the project does not have one.
 
-**Updating** a project to the latest kit: `git pull` in the kit folder, then run the same `install.py` command again. Your own content in `CLAUDE.md`, `CLAUDE.project.md` and `settings.json` is preserved.
+Everything goes into `.claude/`, so the project root stays clean. Projects installed with older kit versions, which had these two files in the root, are migrated automatically: your parameters are moved into `.claude/` and your own rules are kept.
+
+**Updating** a project to the latest kit: `git pull` in the kit folder, then run the same `install.py` command again. Your own content in `.claude/CLAUDE.md`, `.claude/CLAUDE.project.md` and `.claude/settings.json` is preserved.
 
 Then open the project with Claude Code. In the first session Claude checks whether graphify is installed and, if not, asks whether to install it.
 
@@ -53,7 +55,7 @@ Describe **what** you want, not how: for example, *"Find the occurrences of a te
 - the tests describing the old behaviour are updated, and you review them as "old → new" next to the new tests. All other tests stay locked, so nothing else can break unnoticed;
 - the changelog gets a *Change* entry that refers to the original step.
 
-The chain also works on an empty project: the first step asks you for the language, environment and test framework, and records them in `CLAUDE.project.md`.
+The chain also works on an empty project: the first step asks you for the language, environment and test framework, and records them in `.claude/CLAUDE.project.md`.
 
 ### Knowledge graph (graphify)
 - **Build.** If there is no graph, Claude builds it at the start of a session. Large projects are built by the `graph-builder` agent in a separate context, so the conversation stays clean. When the build is done, open `graphify-out/graph.html` in a browser to explore your codebase.
@@ -64,9 +66,10 @@ The chain also works on an empty project: the first step asks you for the langua
 ## What appears in your project
 ```
 your-project/
-├── .claude/              ← installed by the kit (agents, skills, hooks, scripts)
-├── CLAUDE.md             ← kit instructions (marked block) + your own rules
-├── CLAUDE.project.md     ← project setup and tool status, filled in over time
+├── .claude/              ← installed by the kit
+│   ├── CLAUDE.md         ← kit instructions (marked block) + your own rules
+│   ├── CLAUDE.project.md ← project parameters, filled in over time
+│   └── …                 ← agents, skills, hooks, scripts
 ├── CHANGELOG.md          ← one entry per completed step
 ├── graphify-out/         ← knowledge graph (if graphify is installed)
 ├── src/ …                ← your code
@@ -77,9 +80,9 @@ your-project/
 ```
 claude-kit/
 ├── install.py                     installs or updates the kit in a project
-├── CLAUDE.md                      general instructions: language, graphify
-├── CLAUDE.project.md              template for the project-specific file
 └── claude/                        becomes .claude/ in the project
+    ├── CLAUDE.md                  general instructions: communication, working style, graphify
+    ├── CLAUDE.project.md          template for the project parameters
     ├── settings.json              hook registration
     ├── agents/
     │   ├── test-writer.md         writes the tests and verifies the developer's work
@@ -101,8 +104,8 @@ claude-kit/
 ```
 
 ## Customisation
-- **Project parameters**: `CLAUDE.project.md`. Claude reads it in every session. It defines the environment and the command to run code in it, how and where heavy jobs run (including an optional cluster manager such as SLURM, with Claude asking before submitting jobs by default), the project layout with read-only folders, external paths outside the project (read-only or full-access, opened only when needed), the test command, the results conventions and project-specific conventions. Empty fields are fine: Claude asks for them when it needs them.
-- **Your own rules for a project**: write them in `CLAUDE.md` *below* the kit block. The block between the `claude-kit:start` and `claude-kit:end` markers is rewritten at every update, so do not edit inside it.
+- **Project parameters**: `.claude/CLAUDE.project.md`. Claude reads it in every session. It defines the environment and the command to run code in it, how and where heavy jobs run (including an optional cluster manager such as SLURM, with Claude asking before submitting jobs by default), the project layout with read-only folders, external paths outside the project (read-only or full-access, opened only when needed), the test command, the results conventions and project-specific conventions. Empty fields are fine: Claude asks for them when it needs them.
+- **Your own rules for a project**: write them in `.claude/CLAUDE.md` *below* the kit block. The block between the `claude-kit:start` and `claude-kit:end` markers is rewritten at every update, so do not edit inside it.
 - **Graph thresholds** (when to build with the subagent, when to rebuild): constants at the top of `.claude/scripts/graph_status.py`.
 
 ## Troubleshooting

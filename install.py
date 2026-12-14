@@ -1,9 +1,11 @@
 """Install or update the Claude kit in a project.
 
-Copies the agents, skills, hooks and scripts into the project's .claude/ folder, merges the
-kit hooks and permission rules into .claude/settings.json, writes the kit instructions into a marked block of
-CLAUDE.md and creates CLAUDE.project.md if missing. Content written by the user is never
+Everything goes into the project's .claude/ folder, keeping the project root clean: agents,
+skills, hooks and scripts are copied, the kit hooks and permission rules are merged into
+settings.json, the kit instructions are written into a marked block of .claude/CLAUDE.md, and
+.claude/CLAUDE.project.md is created if missing. Content written by the user is never
 overwritten, so the script can be re-run at any time to update a project to the latest kit.
+Files left in the project root by older kit versions are moved into .claude/.
 
 Usage:
     python install.py <project_dir>
@@ -21,7 +23,8 @@ KIT_DIR = Path(__file__).resolve().parent
 KIT_CLAUDE_DIR = KIT_DIR / "claude"
 BLOCK_START = "<!-- claude-kit:start (managed by install.py, do not edit inside this block) -->"
 BLOCK_END = "<!-- claude-kit:end -->"
-SKIPPED_NAMES = {"__pycache__", "settings.json"}
+# Installed by dedicated functions, which preserve the user's content, instead of being copied.
+SKIPPED_NAMES = {"__pycache__", "settings.json", "CLAUDE.md", "CLAUDE.project.md"}
 
 
 class InstallError(Exception):
@@ -95,33 +98,69 @@ def install_settings(settings_path: Path) -> str:
     return "updated" if project_settings else "created"
 
 
+def _split_kit_block(text: str) -> tuple[str, str] | None:
+    """Return the text before and after the kit block, or None if the text has no kit block."""
+    if BLOCK_START not in text or BLOCK_END not in text:
+        return None
+    before, rest = text.split(BLOCK_START, 1)
+    return before, rest.split(BLOCK_END, 1)[1].lstrip("\n")
+
+
 def upsert_kit_block(existing: str, kit_instructions: str) -> str:
     """Return CLAUDE.md content with the kit block replaced, or inserted at the top if absent."""
     block = f"{BLOCK_START}\n{kit_instructions.strip()}\n{BLOCK_END}\n"
-    if BLOCK_START in existing and BLOCK_END in existing:
-        before, rest = existing.split(BLOCK_START, 1)
-        after = rest.split(BLOCK_END, 1)[1].lstrip("\n")
+    parts = _split_kit_block(existing)
+    if parts is not None:
+        before, after = parts
         return before + block + (f"\n{after}" if after else "")
-    if not existing.strip():
-        return block
-    return f"{block}\n{existing}"
+    return f"{block}\n{existing}" if existing.strip() else block
 
 
 def install_claude_md(claude_md_path: Path) -> str:
-    """Write the kit instructions into the project's CLAUDE.md, keeping the user's own content."""
-    kit_instructions = (KIT_DIR / "CLAUDE.md").read_text(encoding="utf-8")
+    """Write the kit instructions into .claude/CLAUDE.md, keeping the user's own content."""
+    kit_instructions = (KIT_CLAUDE_DIR / "CLAUDE.md").read_text(encoding="utf-8")
     existed = claude_md_path.is_file()
     existing = claude_md_path.read_text(encoding="utf-8") if existed else ""
+    claude_md_path.parent.mkdir(parents=True, exist_ok=True)
     claude_md_path.write_text(upsert_kit_block(existing, kit_instructions), encoding="utf-8")
     return "updated" if existed else "created"
 
 
 def install_project_file(project_md_path: Path) -> str:
-    """Create CLAUDE.project.md from the kit template, only if the project does not have one."""
+    """Create .claude/CLAUDE.project.md from the kit template, only if the project does not have one."""
     if project_md_path.is_file():
         return "kept (already present)"
-    shutil.copy2(KIT_DIR / "CLAUDE.project.md", project_md_path)
+    project_md_path.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(KIT_CLAUDE_DIR / "CLAUDE.project.md", project_md_path)
     return "created"
+
+
+def migrate_legacy_files(project_dir: Path) -> list[str]:
+    """Move the files that older kit versions left in the project root into .claude/.
+
+    The user's content is never lost: a filled-in CLAUDE.project.md is moved, and from a root
+    CLAUDE.md only the kit block is removed (the file is deleted only if nothing else is left).
+    """
+    notes = []
+    legacy_project = project_dir / "CLAUDE.project.md"
+    new_project = project_dir / ".claude" / "CLAUDE.project.md"
+    if legacy_project.is_file() and new_project.is_file():
+        notes.append("root CLAUDE.project.md left in place: .claude/ already has one, merge them by hand")
+    elif legacy_project.is_file():
+        new_project.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(legacy_project), str(new_project))
+        notes.append("moved CLAUDE.project.md from the project root into .claude/")
+    legacy_md = project_dir / "CLAUDE.md"
+    parts = _split_kit_block(legacy_md.read_text(encoding="utf-8")) if legacy_md.is_file() else None
+    if parts is not None:
+        remaining = (parts[0] + parts[1]).strip()
+        if remaining:
+            legacy_md.write_text(remaining + "\n", encoding="utf-8")
+            notes.append("removed the kit block from the root CLAUDE.md (your own rules there are kept)")
+        else:
+            legacy_md.unlink()
+            notes.append("removed the root CLAUDE.md (it only contained the kit block)")
+    return notes
 
 
 def install(project_dir: Path) -> list[str]:
@@ -132,12 +171,14 @@ def install(project_dir: Path) -> list[str]:
         raise InstallError("the target is the kit itself: pass the path of a project folder.")
     # Settings first: if the project's settings.json is invalid, nothing has been copied yet.
     settings_status = install_settings(project_dir / ".claude" / "settings.json")
+    migration_notes = migrate_legacy_files(project_dir)
     copied = copy_kit_files(project_dir / ".claude")
     return [
         f".claude/ files copied: {len(copied)}",
         f".claude/settings.json: {settings_status}",
-        f"CLAUDE.md: {install_claude_md(project_dir / 'CLAUDE.md')}",
-        f"CLAUDE.project.md: {install_project_file(project_dir / 'CLAUDE.project.md')}",
+        f".claude/CLAUDE.md: {install_claude_md(project_dir / '.claude' / 'CLAUDE.md')}",
+        f".claude/CLAUDE.project.md: {install_project_file(project_dir / '.claude' / 'CLAUDE.project.md')}",
+        *migration_notes,
     ]
 
 

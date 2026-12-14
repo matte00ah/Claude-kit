@@ -2,7 +2,7 @@
 
 @CLAUDE.project.md
 
-`CLAUDE.project.md` (imported above) holds the information specific to this project and the status of the tools.
+This file and `CLAUDE.project.md` (imported above) both live in the project's `.claude/` folder, to keep the project root clean. `CLAUDE.project.md` holds the parameters specific to this project and the status of the tools.
 In this file's commands, `python` means the project's Python interpreter: if `python` does not exist, use `python3`.
 
 ## 1. Communication
@@ -121,7 +121,7 @@ Read the `graphify:` line in the "Tools" section of `CLAUDE.project.md`, which i
      - Check with `graphify --help`, then write `- graphify: installed (YYYY-MM-DD)` in `CLAUDE.project.md`.
      - Tell the user that the skill will be available from the **next session** and that the graph will be built then (or right away, if the skill is already loaded).
   5. **If the user declines:** write `- graphify: not installed, declined by the user (YYYY-MM-DD)`.
-  6. If `CLAUDE.project.md` does not exist, create it with the "Tools" section before writing the status.
+  6. If `.claude/CLAUDE.project.md` does not exist, create it with the "Tools" section before writing the status.
 
 ### 3.2 Graph status (every session, only if graphify is installed)
 Run `python .claude/scripts/graph_status.py`, which prints a few lines with the recommended action. Then act on the `action:` line.

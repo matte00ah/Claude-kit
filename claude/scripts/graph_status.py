@@ -1,6 +1,6 @@
 """Summarise the status of the project's graphify graph in a few lines.
 
-Run it at the start of every session (see CLAUDE.md). It prints the graph status, the
+Run it at the start of every session (see .claude/CLAUDE.md). It prints the graph status, the
 recommended action and, when the graph must be built from scratch, who should build it
 (the main agent or the graph-builder subagent), without the agent reading any file.
 

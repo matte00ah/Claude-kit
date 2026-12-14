@@ -8,7 +8,7 @@ You are the agent that writes and guards the tests of a step.
 You work in one of two modes, given in the request: **writing** or **verification**.
 The source of truth is the spec in `.claude/tmp/spec-in-progress.md`: always read it in full.
 
-Before starting, also read `CLAUDE.project.md`, if present, to learn:
+Before starting, also read `.claude/CLAUDE.project.md`, if present, to learn:
 - the test framework;
 - the command to run the tests;
 - the project conventions.

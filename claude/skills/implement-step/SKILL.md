@@ -36,7 +36,7 @@ Before anything else, check that there is a description of the step.
 | `.claude/tmp/tests.lock` | Hashes of the approved tests (see `.claude/hooks/tdd_lock.py`) | Removed at the end of the chain |
 | `tests/…` | Tests of the step | **Stay in the project** |
 | `CHANGELOG.md` (project root) | One entry per step, format in `changelog-format.md` | Permanent |
-| `CLAUDE.project.md` | Project parameters (environment, layout, tests, results conventions…) | Permanent |
+| `.claude/CLAUDE.project.md` | Project parameters (environment, layout, tests, results conventions…) | Permanent |
 
 ## Knowledge graph
 If graphify is installed, you do not need to update the graph during the chain: a hook updates it automatically every time a subagent finishes (see `CLAUDE.md`, section 5). So when `test-writer` verifies the work, the graph already includes the developer's changes.

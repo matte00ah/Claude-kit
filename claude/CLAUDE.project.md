@@ -1,7 +1,7 @@
 # Project
 
 <!--
-Project-specific parameters, read by Claude in every session (imported by CLAUDE.md).
+Project-specific parameters, read by Claude in every session (imported by .claude/CLAUDE.md).
 Fill in what you know. Leave a field empty if unknown or not relevant: Claude asks for it
 only when it needs it, and fills it in with your confirmation.
 Section 9 "Tools" is managed by Claude.

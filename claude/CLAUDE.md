@@ -43,7 +43,7 @@ If you or a subagent create files that may be sensitive or should not be committ
 
 ### 2.8 Project parameters (`CLAUDE.project.md`)
 - **Environment:** run code and tests with the run command prefix; install packages only with the given command.
-- **Execution:** respect what counts as a heavy job. If a cluster manager is set, run heavy jobs only through it, with its defaults and rules. "Claude may submit jobs": *ask first* (default) → prepare the script and ask (script, resources, duration); *never* → prepare it, the user submits.
+- **Execution:** respect what counts as a heavy job. If a cluster manager is set, run heavy jobs only through it, with its defaults and rules. "Claude may submit jobs": *ask first* (default) → prepare the script and ask (script, resources, duration); *never* → prepare it, the user submits; *yes, within the default resources* → submit without asking, within those resources. Subagents follow `.claude/skills/implement-step/cluster-jobs.md`.
 - **Layout:** use its paths; never modify a **read-only** path.
 - **External paths:** never scan them at session start or "just in case"; access only when the request or spec involves them, reading only the needed files. Respect read-only / full-access. No other path outside the project unless asked.
 - **Tests and results conventions:** defaults for every step.

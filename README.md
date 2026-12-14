@@ -32,7 +32,11 @@ The installer:
 
 Everything goes into `.claude/`, so the project root stays clean. Projects installed with older kit versions, which had these two files in the root, are migrated automatically: your parameters are moved into `.claude/` and your own rules are kept.
 
-**Updating** a project to the latest kit: `git pull` in the kit folder, then run the same `install.py` command again. Your own content in `.claude/CLAUDE.md`, `.claude/CLAUDE.project.md` and `.claude/settings.json` is preserved.
+**Updating** a project to the latest kit: `git pull` in the kit folder, then run the same `install.py` command again. Only what belongs to the kit changes:
+- **kept as they are:** `PLAN.md`, `CHANGELOG.md`, tests, code, data, results, `graphify-out/`, an interrupted chain in `.claude/tmp/`, your own skills and agents, and your content in `.claude/CLAUDE.md` (outside the kit block) and `.claude/settings.json`;
+- **`.claude/CLAUDE.project.md`:** every value is kept; only sections and fields added by newer kit versions are inserted, empty;
+- **kit files** (agents, skills, hooks, scripts) are replaced by the new version, and the ones the kit no longer ships are removed. If you had edited one of them, your version is first saved in `.claude/kit-backup/<date-time>/`, and the report says so;
+- what the kit installed is recorded in `.claude/.kit-manifest.json`, used by the next update. Running the install twice changes nothing.
 
 Then open the project with Claude Code. In the first session Claude checks whether graphify is installed and, if not, asks whether to install it.
 
@@ -111,6 +115,7 @@ claude-kit/
     ├── skills/implement-step/
     │   ├── SKILL.md               the /implement-step chain
     │   ├── change-steps.md        extra work for changes to existing code, read only for those
+    │   ├── cluster-jobs.md        how subagents run heavy jobs on a cluster, read only when needed
     │   ├── spec-template.md       structure of the temporary spec
     │   ├── checklist.md           what to clarify during the interview
     │   └── changelog-format.md    format of CHANGELOG.md entries

@@ -103,12 +103,14 @@ claude-kit/
     ├── skills/setup-project/
     │   └── SKILL.md               /setup-project: fill in the project parameters
     ├── skills/build-graph/
-    │   └── SKILL.md               /build-graph: set up graphify and build the graph
+    │   ├── SKILL.md               /build-graph: set up graphify and build the graph
+    │   └── graphify-setup.md      graphify installation and graph status, read only when needed
     ├── skills/plan-project/
     │   ├── SKILL.md               /plan-project: build or revise the project plan
     │   └── plan-format.md         format of PLAN.md
     ├── skills/implement-step/
     │   ├── SKILL.md               the /implement-step chain
+    │   ├── change-steps.md        extra work for changes to existing code, read only for those
     │   ├── spec-template.md       structure of the temporary spec
     │   ├── checklist.md           what to clarify during the interview
     │   └── changelog-format.md    format of CHANGELOG.md entries

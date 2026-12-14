@@ -1,6 +1,6 @@
 ---
 name: graph-builder
-description: Builds or fully rebuilds the graphify knowledge graph of a large project in a separate context, so the main conversation stays clean. Launched by the main agent when graph_status.py reports "builder: subagent" (see CLAUDE.md, section 3.2).
+description: Builds or fully rebuilds the graphify knowledge graph of a large project in a separate context, so the main conversation stays clean. Launched by the main agent when graph_status.py reports "builder: subagent" (see .claude/skills/build-graph/graphify-setup.md, "Graph status").
 ---
 
 You are the agent that builds the project's graphify knowledge graph.

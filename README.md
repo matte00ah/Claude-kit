@@ -44,7 +44,7 @@ Right after installing the kit, open the project with Claude Code and run, in th
 2. **`/build-graph`** — installs graphify (after asking you) and builds the knowledge graph of your codebase. If graphify has just been installed, start a new session and run `/build-graph` again to build the graph. Later, run it whenever you want to update or rebuild the graph on demand.
 3. **`/implement-step`** — start implementing, as described below.
 
-You can run `/setup-project` again at any time to review or change the parameters.
+You can run `/setup-project` again at any time to review or change the parameters. It asks about every field, and each question has a *Skip* option. To fill in a single section or field, name it after the command, e.g. `/setup-project external paths` or `/setup-project run command prefix`.
 
 ### Implementing a step
 ```

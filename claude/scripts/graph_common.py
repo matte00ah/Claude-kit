@@ -1,7 +1,10 @@
-"""Shared helpers for the graphify scripts: project paths, source-file discovery and change detection."""
+"""Shared helpers for the graphify scripts: project paths, graphify command, source files and change detection."""
 
 from __future__ import annotations
 
+import re
+import shlex
+import shutil
 import subprocess
 from datetime import datetime
 from pathlib import Path
@@ -9,6 +12,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 GRAPH_FILE = ROOT / "graphify-out" / "graph.json"
 UPDATE_MARKER = ROOT / ".claude" / "tmp" / "graph_updated_at"
+PROJECT_FILE = ROOT / ".claude" / "CLAUDE.project.md"
+GRAPHIFY_COMMAND_LINE = re.compile(r"^\s*-\s*graphify command:\s*`?([^`\n<]*)`?", re.MULTILINE)
 EXCLUDED_DIRS = {
     ".git", ".claude", "graphify-out", "__pycache__", ".venv", "venv", "env",
     "node_modules", ".ipynb_checkpoints", ".pytest_cache", ".mypy_cache", ".idea", ".vscode",
@@ -85,3 +90,23 @@ def changed_since(reference: datetime) -> set[str]:
             elif line.strip() and commit_is_newer and is_source(Path(line.strip())):
                 changed.add(line.strip())
     return changed
+
+
+def graphify_command() -> list[str] | None:
+    """Return the command that runs graphify, or None if graphify is not available.
+
+    The command recorded in CLAUDE.project.md ("- graphify command: ...", e.g. `conda run -n env graphify`)
+    takes precedence, because graphify may live in the project's virtual environment; otherwise
+    `graphify` is looked up on the PATH.
+    """
+    recorded = ""
+    if PROJECT_FILE.is_file():
+        match = GRAPHIFY_COMMAND_LINE.search(PROJECT_FILE.read_text(encoding="utf-8"))
+        recorded = match.group(1).strip() if match else ""
+    if recorded:
+        # Forward slashes keep Windows paths intact through POSIX-style splitting.
+        parts = shlex.split(recorded.replace("\\", "/"))
+        executable = shutil.which(parts[0]) or (str(ROOT / parts[0]) if (ROOT / parts[0]).is_file() else None)
+        return [executable, *parts[1:]] if executable else None
+    found = shutil.which("graphify")
+    return [found] if found else None

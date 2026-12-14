@@ -84,7 +84,7 @@ Then:
   - **read-only** paths: read, never write, modify or delete. **full-access** paths: you may also write there, following the usual rules.
   - Never access any other path outside the project root unless the user asks you to.
 - **Tests (section 6)** and **results conventions (section 7):** use them as defaults in every step, without asking again.
-- **Empty fields:** if you need a field that is empty, ask the user and, once they answer, fill it in after their confirmation. Apart from this and from section 9 "Tools", do not edit `CLAUDE.project.md`.
+- **Empty fields:** if you need a field that is empty, ask the user and, once they answer, fill it in after their confirmation. If many fields are empty (e.g. a newly installed project), suggest running `/setup-project` instead. Apart from this and from section 9 "Tools", do not edit `CLAUDE.project.md`.
 
 ## 3. Session start: graphify
 
@@ -93,7 +93,9 @@ Graphify turns the codebase into a knowledge graph, so you can find the files a 
 - `graphify-out/` is **tracked by git by default**. Do not add it to `.gitignore`: whether to exclude it is the user's decision.
 Repository and instructions: https://github.com/Graphify-Labs/graphify
 
-On the **first request of every session**, before working on the task, run checks 3.1 and 3.2. They are quick checks: do not mention them to the user unless they require action on the user's part.
+On the **first request of every session**, before working on the task, run checks 3.1 and 3.2. They are quick checks: do not mention them to the user unless they require action on the user's part. The user can also run them on demand with the `/build-graph` skill. **Skip them** when the request is `/setup-project` (the environment graphify needs may not be defined yet) or `/build-graph` (which runs them itself).
+
+**The graphify command.** graphify may be installed in the project's virtual environment, where a plain `graphify` is not on the PATH. So in this file `graphify` means **the command recorded in the "Tools" section** of `CLAUDE.project.md` (`- graphify command:`, e.g. `conda run -n my-env graphify`). If none is recorded, use `graphify`.
 
 ### 3.1 Installation (once per project)
 Read the `graphify:` line in the "Tools" section of `CLAUDE.project.md`, which is already in your context. **Do not run any command if the status is already known.**
@@ -101,8 +103,8 @@ Read the `graphify:` line in the "Tools" section of `CLAUDE.project.md`, which i
 - **`installed`** → go to 3.2.
 - **`not installed, declined by the user`** → skip 3.2 and section 4. Work normally, using targeted searches (`Grep`, `Glob`) instead of exploring the whole codebase. Do not offer the installation again unless the user asks for it.
 - **`to be checked`, missing line, or missing `CLAUDE.project.md`** → check once:
-  1. Check whether the `graphify` command exists (`graphify --help`) **and** whether the skill is installed, i.e. whether `~/.claude/skills/graphify/SKILL.md` or `.claude/skills/graphify/SKILL.md` exists.
-  2. **If it is installed:** write `- graphify: installed (checked YYYY-MM-DD)` and go to 3.2.
+  1. Check whether graphify can be run, both in the project environment (section 2 of `CLAUDE.project.md`, e.g. `conda run -n my-env graphify --help`) and on the PATH (`graphify --help`), **and** whether the skill is installed, i.e. whether `~/.claude/skills/graphify/SKILL.md` or `.claude/skills/graphify/SKILL.md` exists.
+  2. **If it is installed:** write `- graphify: installed (checked YYYY-MM-DD)` and `- graphify command: <the command that worked>`, then go to 3.2.
   3. **If it is not installed:** ask the user with `AskUserQuestion`.
      - `header`: `graphify`
      - `question`: the following title and text, separated by a blank line:
@@ -110,15 +112,23 @@ Read the `graphify:` line in the "Tools" section of `CLAUDE.project.md`, which i
        >
        > Graphify is a free skill that turns your codebase into a knowledge graph. Once the graph has been built, the coding agent no longer needs to read your entire codebase at the start of every session: it accesses only the documents, files and scripts needed for the task at hand. This makes your agent more token-efficient and also gives you a clear view of your codebase's structure.
      - Options: **"Yes, install it"** / **"No"**. To comment, the user uses the free-text answer (e.g. to say where to install the skill). In that case take the comment into account and proceed accordingly, asking for confirmation if needed.
-  4. **If the user accepts**, install as follows:
+  4. **If the user accepts**, install as follows.
+     **Where:** graphify is a Python package and needs a Python environment.
+     - **If section 2 "Environment" of `CLAUDE.project.md` is empty**, ask the user first whether to run `/setup-project` to define the project environment (recommended, e.g. for a self-contained environment inside the project), or to install graphify as a standalone tool.
+     - **If an environment is defined** (manager other than `none`), install graphify **into it**:
+       - **Package:** with the environment's install command, e.g. `conda run -n my-env python -m pip install graphifyy` or `.venv/Scripts/python -m pip install graphifyy` (the name has two "y"s). Check first that the environment's Python version meets graphify's requirement (see its README).
+       - **Command:** the graphify executable of that environment, e.g. `conda run -n my-env graphify`, `.venv/Scripts/graphify` (Windows) or `.venv/bin/graphify` (Linux, macOS). Use forward slashes.
+     - **Otherwise** (manager `none`, or the user chose a standalone tool), install it as an isolated tool, as below; the command is then `graphify`.
+     **Standalone tool:**
      - **Prerequisite `uv`:** check with `uv --version`. If missing, install it with the command for the operating system:
        - Windows: `winget install astral-sh.uv`
        - macOS: `brew install uv`
        - Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`
        As an alternative to `uv`, if `pipx` is already available, use `pipx install graphifyy`.
-     - **Package:** `uv tool install graphifyy` (the name has two "y"s).
-     - **Skill:** `graphify install`, which installs it in the user profile, valid for every project. If the user asked to install it only for this project, use `graphify install --project` instead.
-     - Check with `graphify --help`, then write `- graphify: installed (YYYY-MM-DD)` in `CLAUDE.project.md`.
+     - **Package:** `uv tool install graphifyy`.
+     **In both cases:**
+     - **Skill:** `<graphify command> install`, which installs it in the user profile, valid for every project. If the user asked to install it only for this project, use `graphify install --project` instead.
+     - Check with `<graphify command> --help`, then write `- graphify: installed (YYYY-MM-DD)` and `- graphify command: <command>` in the "Tools" section of `CLAUDE.project.md`.
      - Tell the user that the skill will be available from the **next session** and that the graph will be built then (or right away, if the skill is already loaded).
   5. **If the user declines:** write `- graphify: not installed, declined by the user (YYYY-MM-DD)`.
   6. If `.claude/CLAUDE.project.md` does not exist, create it with the "Tools" section before writing the status.

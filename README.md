@@ -15,7 +15,7 @@ What you get in a project:
 ## Requirements
 - [Claude Code](https://docs.claude.com/en/docs/claude-code/overview). On Windows it relies on Git for Windows (Git Bash), which the kit's hooks use as well.
 - Python 3.8 or later, available as `python` or `python3`. The kit's scripts use only the standard library.
-- Optional: [graphify](https://github.com/Graphify-Labs/graphify). You do not need to install it beforehand: in the first session Claude asks whether you want it and installs it for you.
+- Optional: [graphify](https://github.com/Graphify-Labs/graphify). You do not need to install it beforehand: `/build-graph` asks whether you want it and installs it into the project's environment.
 
 ## Installation
 ```bash
@@ -36,6 +36,15 @@ Everything goes into `.claude/`, so the project root stays clean. Projects insta
 Then open the project with Claude Code. In the first session Claude checks whether graphify is installed and, if not, asks whether to install it.
 
 ## Usage
+
+### Getting started
+Right after installing the kit, open the project with Claude Code and run, in this order:
+
+1. **`/setup-project`** — fills in the project parameters (`.claude/CLAUDE.project.md`) through a short interview in the chat: Python environment, where and how heavy jobs run (with an optional cluster manager such as SLURM), project layout, external paths, test command, results conventions. It can also create the virtual environment for you, for example a self-contained one inside the project folder. Do this **first**: graphify is a Python package, and it is installed into the environment defined here.
+2. **`/build-graph`** — installs graphify (after asking you) and builds the knowledge graph of your codebase. If graphify has just been installed, start a new session and run `/build-graph` again to build the graph. Later, run it whenever you want to update or rebuild the graph on demand.
+3. **`/implement-step`** — start implementing, as described below.
+
+You can run `/setup-project` again at any time to review or change the parameters.
 
 ### Implementing a step
 ```
@@ -58,7 +67,7 @@ Describe **what** you want, not how: for example, *"Find the occurrences of a te
 The chain also works on an empty project: the first step asks you for the language, environment and test framework, and records them in `.claude/CLAUDE.project.md`.
 
 ### Knowledge graph (graphify)
-- **Build.** If there is no graph, Claude builds it at the start of a session. Large projects are built by the `graph-builder` agent in a separate context, so the conversation stays clean. When the build is done, open `graphify-out/graph.html` in a browser to explore your codebase.
+- **Build.** `/build-graph` builds it on demand; if there is no graph, Claude also builds it at the start of a session. Large projects are built by the `graph-builder` agent in a separate context, so the conversation stays clean. When the build is done, open `graphify-out/graph.html` in a browser to explore your codebase.
 - **Use.** For each request, Claude queries the graph to find the relevant files instead of reading the whole project.
 - **Updates.** A hook updates the graph automatically after every change, so you do not need to do anything.
 - **Location.** The graph lives in `graphify-out/` in the project root and is **tracked by git by default**, so collaborators get it ready-made. To exclude it, add `graphify-out/` to the project's `.gitignore`.
@@ -88,6 +97,10 @@ claude-kit/
     │   ├── test-writer.md         writes the tests and verifies the developer's work
     │   ├── developer.md           implements the code (quality, reuse, naming rules)
     │   └── graph-builder.md       builds the graph of large projects in a separate context
+    ├── skills/setup-project/
+    │   └── SKILL.md               /setup-project: fill in the project parameters
+    ├── skills/build-graph/
+    │   └── SKILL.md               /build-graph: set up graphify and build the graph
     ├── skills/implement-step/
     │   ├── SKILL.md               the /implement-step chain
     │   ├── spec-template.md       structure of the temporary spec

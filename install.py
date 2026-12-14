@@ -197,7 +197,7 @@ def main() -> int:
     print(f"Claude kit installed in {args.project_dir.resolve()}")
     for line in report:
         print(f"  - {line}")
-    print("Open the project with Claude Code: the first session will check the graphify setup.")
+    print("Next: open the project with Claude Code and run /setup-project, then /build-graph.")
     return 0
 
 

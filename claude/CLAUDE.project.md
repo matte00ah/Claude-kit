@@ -84,3 +84,4 @@ One item per path: `absolute path`: what it contains.
 
 ## 9. Tools (managed by Claude)
 - graphify: to be checked
+- graphify command:              <!-- how to run graphify, e.g. `conda run -n my-env graphify` or `.venv/Scripts/graphify` -->

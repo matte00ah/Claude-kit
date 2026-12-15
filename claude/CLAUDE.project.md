@@ -31,8 +31,7 @@ this whole subsection. Otherwise name the manager (e.g. SLURM, PBS/Torque, LSF, 
 fill in the fields below. The commented reference shows what to define, with SLURM as the example.
 -->
 - Cluster manager:
-- Claude may submit jobs:       ask first   <!-- never | ask first | yes, within the default resources (subagents then submit short test jobs on their own) -->
-- Agent job time limit:         10 min      <!-- longest job a subagent may submit and wait for on its own -->
+- Claude may submit jobs:       ask first   <!-- never | ask first | yes, within the default resources -->
 <!--
 Reference (SLURM). Copy the lines you need above this comment and fill them in:
 - Partition / account / QOS:    e.g. gpu / my-account / normal
@@ -50,7 +49,7 @@ Reference (SLURM). Copy the lines you need above this comment and fill them in:
 |---|---|---|
 | Source code | src/ | read-write |
 | Command-line scripts | scripts/ | read-write |
-| Tests | tests/ | read-write (only through implement-step) |
+| Tests | tests/ | read-write |
 | Configuration | configs/ | read-write |
 | Data | data/ | read-only |
 | Results | results/ | read-write |
@@ -62,7 +61,7 @@ Reference (SLURM). Copy the lines you need above this comment and fill them in:
 <!--
 Absolute paths OUTSIDE the project root where Claude can find tools or files useful to the project
 (datasets, shared libraries, reference material...). Claude never scans them at session start: it
-accesses them only when your request or an approved spec explicitly involves them.
+accesses them only when your request or a plan step explicitly involves them.
 One item per path: `absolute path`: what it contains.
 -->
 - read-only:
@@ -78,7 +77,7 @@ One item per path: `absolute path`: what it contains.
 ## 7. Results conventions
 - Folder structure:             <!-- e.g. results/<experiment>/ -->
 - Preferred formats:            <!-- e.g. tables CSV, arrays NPZ, figures PNG 300 dpi -->
-- If an output already exists:  <!-- overwrite | skip | error: default proposed in new specs -->
+- If an output already exists:  <!-- overwrite | skip | error: default proposed in new plan steps -->
 
 ## 8. Project-specific conventions
 <!-- Only what differs from the kit rules, e.g. docstring style, line length, an internal library to reuse. -->

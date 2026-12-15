@@ -47,7 +47,17 @@ BACKUP_DIR_NAME = "kit-backup"
 SKIPPED_NAMES = {"__pycache__", "settings.json", "CLAUDE.md", "CLAUDE.project.md"}
 # Kit files shipped by versions older than the manifest and no longer part of the kit.
 # Paths relative to .claude/; a folder removes everything inside it.
-LEGACY_KIT_PATHS = ["skills/write-spec"]
+LEGACY_KIT_PATHS = [
+    "skills/write-spec",
+    # removed when the kit moved to a single-agent workflow (no implement-step chain)
+    "skills/implement-step",
+    "agents/developer.md",
+    "agents/test-writer.md",
+    "hooks/protect_tests.py",
+    "hooks/tdd_lock.py",
+]
+# Hook scripts of older kits: settings.json hook commands that run them are removed on update.
+LEGACY_HOOK_SCRIPTS = ["protect_tests.py", "tdd_lock.py"]
 
 SECTION_RE = re.compile(r"^## ")
 FIELD_RE = re.compile(r"^- ([^:<]+):")
@@ -120,7 +130,9 @@ def copy_kit_files(claude_dir: Path, manifest: dict, backup_dir: Path) -> tuple[
             if current_hash == new_hash:
                 installed[key] = new_hash
                 continue
-            if key in previous and previous[key] != current_hash:
+            # edited since the last install, or a file of the user's with a kit name; installs older
+            # than the manifest cannot tell edits apart, so their kit files are simply updated
+            if previous and previous.get(key) != current_hash:
                 backup = backup_dir / relative
                 backup.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(destination, backup)
@@ -145,6 +157,7 @@ def remove_obsolete_files(claude_dir: Path, manifest: dict, installed: dict[str,
             candidates |= {p.relative_to(claude_dir).as_posix() for p in target.rglob("*") if p.is_file()}
         elif target.is_file():
             candidates.add(legacy)
+    candidates -= set(installed)  # never remove what the kit being installed ships
     removed = []
     for key in sorted(candidates):
         path = claude_dir / key
@@ -212,6 +225,11 @@ def merge_settings(kit_settings: dict, project_settings: dict, manifest: dict | 
         for entry in entries for hook in entry.get("hooks", [])
     }
     obsolete_commands = set(manifest.get("hook_commands", [])) - kit_commands
+    obsolete_commands |= {
+        hook.get("command") for entries in project_settings.get("hooks", {}).values()
+        for entry in entries for hook in entry.get("hooks", [])
+        if any(f".claude/hooks/{name}" in (hook.get("command") or "") for name in LEGACY_HOOK_SCRIPTS)
+    } - kit_commands
     merged = dict(project_settings)
     merged["hooks"] = _merge_hooks(kit_settings.get("hooks", {}), merged.get("hooks", {}), obsolete_commands)
     merged["permissions"] = _merge_permissions(
@@ -432,7 +450,7 @@ def install(project_dir: Path) -> list[str]:
     if backed_up or any((backup_dir / key).is_file() for key in removed):
         saved = sorted(set(backed_up) | {k for k in removed if (backup_dir / k).is_file()})
         report.append(
-            f"kit files you had edited were replaced; your versions are saved in "
+            f"copies of kit files that were replaced or removed and may contain your edits are in "
             f"{backup_dir.relative_to(project_dir).as_posix()}/: " + ", ".join(saved)
         )
     if first_install:

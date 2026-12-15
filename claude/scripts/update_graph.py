@@ -1,7 +1,7 @@
 """Stop / SubagentStop hook: incrementally update the graphify graph after file changes.
 
-Runs when the main agent finishes a response and when a subagent (e.g. developer,
-test-writer) finishes. If graphify is available (the command recorded in CLAUDE.project.md,
+Runs when the main agent finishes a response and when a subagent (e.g. graph-builder)
+finishes. If graphify is available (the command recorded in CLAUDE.project.md,
 or `graphify` on the PATH), the graph exists and source files changed
 since its last update, it runs `graphify update .`. It never blocks Claude: it always exits 0.
 The outcome of the last run is written to .claude/tmp/graph_update.log.

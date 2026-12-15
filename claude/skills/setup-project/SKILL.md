@@ -8,7 +8,7 @@ argument-hint: [section or field to fill (optional)]
 
 Section or field requested with the command: $ARGUMENTS
 
-Goal: a complete `.claude/CLAUDE.project.md`, written together with the user, so that every later session, `/build-graph` and `/implement-step` know how this project works without asking again.
+Goal: a complete `.claude/CLAUDE.project.md`, written together with the user, so that every later session, `/build-graph`, `/plan-project` and every implementation know how this project works without asking again.
 
 ## Scope of this run
 - **No argument** (empty, or the placeholder was not replaced): go through **every field of every section** listed in "Field inventory", in order. Do not skip any field on your own: only the user decides what to skip.
@@ -34,7 +34,7 @@ Goal: a complete `.claude/CLAUDE.project.md`, written together with the user, so
 | 1. Overview | Name · Purpose · Domain glossary | Propose the folder name as Name. |
 | 2. Environment | Language and version · Environment (manager + name or path) · Run command prefix · Install new packages with · Target platforms | See procedure step 3. Target platforms: multiple choice (Windows, Linux, macOS). |
 | 3. Execution | Where the code runs · Heavy jobs · Cluster manager | Where: local / cluster / both. |
-| 3. Cluster manager (only if one is used) | Claude may submit jobs · Agent job time limit · Partition / account / QOS · Default resources · Modules to load · Job script template · Submit / monitor / cancel · Job logs folder · Rules | Asked only if "Cluster manager" is not None: otherwise these fields do not apply. Claude may submit jobs: "Ask first" (recommended) / "Never" / "Yes, within the default resources" (the test and developer subagents then submit short test jobs on their own, saving time and tokens). Agent job time limit: asked only with "Yes", default 10 min. Write each answered field above the commented reference. |
+| 3. Cluster manager (only if one is used) | Claude may submit jobs · Partition / account / QOS · Default resources · Modules to load · Job script template · Submit / monitor / cancel · Job logs folder · Rules | Asked only if "Cluster manager" is not None: otherwise these fields do not apply. Claude may submit jobs: "Ask first" (recommended) / "Never" / "Yes, within the default resources" Write each answered field above the commented reference. |
 | 4. Project layout | Source code · Command-line scripts · Tests · Configuration · Data · Results · Models / checkpoints · Notebooks · Documentation | One question per row; see procedure step 4. |
 | 5. External paths | read-only · full-access | See procedure step 5. |
 | 6. Tests | Framework · Command · Markers | Command derived from the run command prefix. |
@@ -78,4 +78,4 @@ Ask the fields of sections 6, 7 and 8. For the test command, propose the one der
 
 ### 7. Close
 1. Show a short summary: the fields filled in this run, and the fields still empty.
-2. If this was a full run, suggest the next step: `/build-graph` to set up graphify and build the knowledge graph, then `/implement-step` to start implementing.
+2. If this was a full run, suggest the next step: `/build-graph` to set up graphify and build the knowledge graph, then `/plan-project` to plan the work as atomic steps.

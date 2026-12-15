@@ -1,17 +1,17 @@
 # Claude kit
 
-A ready-made set of instructions, skills, agents and hooks that turns [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) into a disciplined coding agent, so you do not have to configure every new project from scratch.
+A ready-made set of instructions, skills and scripts that turns [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) into a disciplined coding agent, so you do not have to configure every new project from scratch.
 
 What you get in a project:
-- **Test-driven, step-by-step development** with `/implement-step`: you describe what you want in plain words, Claude interviews you to clarify it, a dedicated agent writes the tests, you approve them, another agent writes the code, and the work is verified and logged.
-- **A project plan made of atomic steps** with `/plan-project`, implemented one by one and kept up to date as steps are completed.
+- **Plan once, implement cheaply**: `/plan-project` turns the project into atomic steps, each with a precise card (files, functions, inputs and outputs, edge cases, acceptance criteria). Each step is then implemented in a short, fresh chat by the main agent alone, reading only its card: tests first, then code, then a changelog entry.
+- **Token-efficient by design**: no agent chains and no duplicated context. In our benchmark, multi-agent chains used many more tokens than a single agent without a clear gain in code quality.
 - **Small, reviewable increments**: each step touches only a few files, so you review a few lines at a time instead of thousands.
 - **High-quality code by default**: reuse of existing code, clean-code rules, design patterns, minimal command-line interfaces, clear naming and concise docstrings.
 - **Token-efficient navigation** with [graphify](https://github.com/Graphify-Labs/graphify): the codebase becomes a knowledge graph, so Claude opens only the files a task needs, and the graph stays up to date automatically.
-- **Repository-first, read-only git**: before changing anything, Claude pulls the latest changes and makes sure the graph is up to date. It never commits, pushes or changes branches: you stay in control of your repository (write commands are also blocked in `.claude/settings.json`). If it creates files that should not be committed, it lists them and asks whether to add them to `.gitignore`. Every code request goes through `/implement-step`, even if you do not type the command.
+- **Repository-first, read-only git**: before changing anything, Claude pulls the latest changes and makes sure the graph is up to date. It never commits, pushes or changes branches: you stay in control of your repository (write commands are also blocked in `.claude/settings.json`). If it creates files that should not be committed, it lists them and asks whether to add them to `.gitignore`.
 - **A tidy project**: few, cohesive files (no swarms of tiny scripts, no files thousands of lines long), new folders only with your approval, and exactly the result files you asked for — nothing extra, nothing missing.
 - **Concise answers in your language**: Claude replies in the language you write in, at a length that matches the complexity of the topic, while everything written into the project is in English.
-- **A project changelog** (`CHANGELOG.md`) recording, for every step, the decisions taken, the tests and the code changed.
+- **A project changelog** (`CHANGELOG.md`): a short entry per step with the files, functions and tests changed.
 
 ## Requirements
 - [Claude Code](https://docs.claude.com/en/docs/claude-code/overview). On Windows it relies on Git for Windows (Git Bash), which the kit's hooks use as well.
@@ -25,7 +25,7 @@ python claude-kit/install.py path/to/your/project
 ```
 
 The installer:
-- copies agents, skills, hooks and scripts into the project's `.claude/` folder;
+- copies skills, agents and scripts into the project's `.claude/` folder;
 - adds the kit hooks to `.claude/settings.json`, keeping any settings and hooks already there;
 - writes the kit instructions into a marked block at the top of `.claude/CLAUDE.md`, keeping any content you already have in that file;
 - creates `.claude/CLAUDE.project.md`, only if the project does not have one.
@@ -33,10 +33,11 @@ The installer:
 Everything goes into `.claude/`, so the project root stays clean. Projects installed with older kit versions, which had these two files in the root, are migrated automatically: your parameters are moved into `.claude/` and your own rules are kept.
 
 **Updating** a project to the latest kit: `git pull` in the kit folder, then run the same `install.py` command again. Only what belongs to the kit changes:
-- **kept as they are:** `PLAN.md`, `CHANGELOG.md`, tests, code, data, results, `graphify-out/`, an interrupted chain in `.claude/tmp/`, your own skills and agents, and your content in `.claude/CLAUDE.md` (outside the kit block) and `.claude/settings.json`;
+- **kept as they are:** `PLAN.md`, `CHANGELOG.md`, tests, code, data, results, `graphify-out/`, your own skills and agents, and your content in `.claude/CLAUDE.md` (outside the kit block) and `.claude/settings.json`;
 - **`.claude/CLAUDE.project.md`:** every value is kept; only sections and fields added by newer kit versions are inserted, empty;
-- **kit files** (agents, skills, hooks, scripts) are replaced by the new version, and the ones the kit no longer ships are removed. If you had edited one of them, your version is first saved in `.claude/kit-backup/<date-time>/`, and the report says so;
-- what the kit installed is recorded in `.claude/.kit-manifest.json`, used by the next update. Running the install twice changes nothing.
+- **kit files** (skills, agents, scripts) are replaced by the new version, and the ones the kit no longer ships are removed. If you had edited one of them, your version is first saved in `.claude/kit-backup/<date-time>/`, and the report says so;
+- what the kit installed is recorded in `.claude/.kit-manifest.json`, used by the next update. Running the install twice changes nothing;
+- projects set up with the older multi-agent kit lose `/implement-step`, the `developer` and `test-writer` agents and the test-locking hooks; a copy of the removed files is kept in `.claude/kit-backup/`.
 
 Then open the project with Claude Code. In the first session Claude checks whether graphify is installed and, if not, asks whether to install it.
 
@@ -47,30 +48,20 @@ Right after installing the kit, open the project with Claude Code and run, in th
 
 1. **`/setup-project`** — fills in the project parameters (`.claude/CLAUDE.project.md`) through a short interview in the chat: Python environment, where and how heavy jobs run (with an optional cluster manager such as SLURM), project layout, external paths, test command, results conventions. It can also create the virtual environment for you, for example a self-contained one inside the project folder. Do this **first**: graphify is a Python package, and it is installed into the environment defined here.
 2. **`/build-graph`** *(optional)* — installs graphify (after asking you) and builds the knowledge graph of your codebase. Skip it if you do not want graphify: everything else works without it, with Claude using targeted file searches instead of the graph. If graphify has just been installed, start a new session and run `/build-graph` again to build the graph. Later, run it whenever you want to update or rebuild the graph on demand.
-3. **`/plan-project`** — run it after building the graph (or right after `/setup-project`, if you skipped graphify). It builds the project plan (`.claude/PLAN.md`) through a short interview: the problem, the approach, the macro components and, inside them, the atomic steps to implement one at a time. It stays at outline level: the technical details of each step are decided later, in that step's own interview. Run it again whenever you want to revise the plan.
-4. **`/implement-step <step ID>`** — implement the steps of the plan one by one, e.g. `/implement-step 1.1.1`, as described below. When a step is done, it is marked as such in the plan, and Claude tells you which step comes next.
+3. **`/plan-project`** — builds the project plan (`.claude/PLAN.md`) through an interview: goal, macro components, atomic steps and, for each step, a precise card. All the decisions are taken here, once, with proposed defaults you can accept in one click. Run it again to revise the plan, or `/plan-project <step ID>` to refine a single card (e.g. after the code it depends on has changed).
+4. **Implement the steps**, one per chat: ask *"implement step 1.1"* or *"next step"*. When it is done, start the next one in a new chat (`/clear`).
 
 You can run `/setup-project` again at any time to review or change the parameters. It asks about every field, and each question has a *Skip* option. To fill in a single section or field, name it after the command, e.g. `/setup-project external paths` or `/setup-project run command prefix`.
 
 ### Implementing a step
-```
-/implement-step <step ID from the plan, or description of step to implement>
-```
-With a plan, pass the step ID (e.g. `/implement-step 2.1.3`): Claude reads the step from `.claude/PLAN.md`. Without a plan, or for something not in it, describe **what** you want, not how: for example, *"Find the occurrences of a template in all the images of a folder and save positions and confidence to a JSON file"*. The chain then runs as follows:
+Ask in plain words: *"implement step 2.3"*, *"next step"*, or, outside the plan, describe what you want (*"save the matching results as CSV instead of JSON"*). Claude, alone and in the same chat:
+1. reads only the step's card (`python .claude/scripts/plan_step.py show 2.3`) and the code it names; outside the plan, if something that changes the result is unclear, it asks once, with proposed defaults;
+2. writes or extends the tests for every acceptance criterion and edge case, and checks that they fail;
+3. writes the code until they pass, then runs the whole test suite;
+4. reviews its own diff, marks the step as done in the plan and adds a short entry to `CHANGELOG.md`;
+5. tells you the next step, to start in a new chat.
 
-1. **Interview.** Claude asks targeted questions in the chat, as clickable options, to clear up ambiguities, edge cases and design choices. If the step is too large, it proposes splitting it into smaller steps.
-2. **Tests.** The `test-writer` agent writes tests that fail until the feature exists.
-3. **Your review.** You see the list of tests and either approve or correct them. Once approved, the tests are locked: the code agent cannot change them.
-4. **Implementation.** The `developer` agent writes the code until all tests pass. If it believes something should be done differently from, or in addition to, what was agreed, it does not do it: it asks you first.
-5. **Verification.** `test-writer` checks the work: tests intact, full test suite passing, compliance with the spec, code quality.
-6. **Changelog.** The step is recorded at the top of `CHANGELOG.md`.
-
-**Changes** go through the same command, e.g. `/implement-step save the matching results as CSV instead of JSON`. Claude recognises that it is a change to an existing step and adapts the chain:
-- the interview clarifies what changes, what must stay identical, and which other code depends on it. If that code would break, you decide whether to adapt it in the same step or in the next one;
-- the tests describing the old behaviour are updated, and you review them as "old → new" next to the new tests. All other tests stay locked, so nothing else can break unnoticed;
-- the changelog gets a *Change* entry that refers to the original step.
-
-The chain also works on an empty project: the first step asks you for the language, environment and test framework, and records them in `.claude/CLAUDE.project.md`.
+Existing tests are never weakened to make code pass; they change only when you ask for a different behaviour.
 
 ### Knowledge graph (graphify)
 - **Build.** `/build-graph` builds it on demand; if there is no graph, Claude also builds it at the start of a session. Large projects are built by the `graph-builder` agent in a separate context, so the conversation stays clean. When the build is done, open `graphify-out/graph.html` in a browser to explore your codebase.
@@ -85,7 +76,7 @@ your-project/
 │   ├── CLAUDE.md         ← kit instructions (marked block) + your own rules
 │   ├── CLAUDE.project.md ← project parameters, filled in over time
 │   ├── PLAN.md           ← project plan, with the status of every step
-│   └── …                 ← agents, skills, hooks, scripts
+│   └── …                 ← skills, agents, scripts
 ├── CHANGELOG.md          ← one entry per completed step
 ├── graphify-out/         ← knowledge graph (if graphify is installed)
 ├── src/ …                ← your code
@@ -97,12 +88,10 @@ your-project/
 claude-kit/
 ├── install.py                     installs or updates the kit in a project
 └── claude/                        becomes .claude/ in the project
-    ├── CLAUDE.md                  general instructions: communication, working style, graphify
+    ├── CLAUDE.md                  instructions: communication, how to implement a step, code quality, graphify
     ├── CLAUDE.project.md          template for the project parameters
-    ├── settings.json              hook registration
+    ├── settings.json              hook registration and blocked git commands
     ├── agents/
-    │   ├── test-writer.md         writes the tests and verifies the developer's work
-    │   ├── developer.md           implements the code (quality, reuse, naming rules)
     │   └── graph-builder.md       builds the graph of large projects in a separate context
     ├── skills/setup-project/
     │   └── SKILL.md               /setup-project: fill in the project parameters
@@ -110,23 +99,14 @@ claude-kit/
     │   ├── SKILL.md               /build-graph: set up graphify and build the graph
     │   └── graphify-setup.md      graphify installation and graph status, read only when needed
     ├── skills/plan-project/
-    │   ├── SKILL.md               /plan-project: build or revise the project plan
-    │   └── plan-format.md         format of PLAN.md
-    ├── skills/implement-step/
-    │   ├── SKILL.md               the /implement-step chain
-    │   ├── change-steps.md        extra work for changes to existing code, read only for those
-    │   ├── cluster-jobs.md        how subagents run heavy jobs on a cluster, read only when needed
-    │   ├── spec-template.md       structure of the temporary spec
-    │   ├── checklist.md           what to clarify during the interview
-    │   └── changelog-format.md    format of CHANGELOG.md entries
-    ├── hooks/
-    │   ├── protect_tests.py       blocks changes to approved tests
-    │   └── tdd_lock.py            locks, verifies and unlocks the tests (hashes)
+    │   ├── SKILL.md               /plan-project: build, revise or refine the plan
+    │   └── plan-format.md         format of PLAN.md and of the step cards
     ├── scripts/
+    │   ├── plan_step.py           shows one step's card, the next step, marks steps done
     │   ├── graph_common.py        shared logic for the graph scripts
     │   ├── graph_status.py        graph status at session start
     │   └── update_graph.py        automatic graph update after changes
-    └── tmp/.gitignore             keeps temporary chain files out of git
+    └── tmp/.gitignore             keeps temporary files out of git
 ```
 
 ## Customisation
@@ -137,4 +117,4 @@ claude-kit/
 ## Troubleshooting
 - **Hooks do not run on Windows:** check that `python` (or `python3`) works in Git Bash, and that Claude Code can find Git for Windows.
 - **The graph does not seem up to date:** the outcome of the last automatic update is in `.claude/tmp/graph_update.log`.
-- **An interrupted `/implement-step`:** run it again. Claude finds the temporary spec in `.claude/tmp/` and asks whether to resume or discard it.
+- **A step card is wrong or out of date:** run `/plan-project <step ID>` to refine it, then implement the step in a new chat.

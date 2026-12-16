@@ -7,6 +7,19 @@ This file and `CLAUDE.project.md` (imported above, project parameters and tool s
 ## 1. Communication
 - **Chat:** answer in the language of the user's prompt. **Project files:** always English (code, comments, commits, `CHANGELOG.md`, `PLAN.md`, docs, file names, text inside result files).
 - Be as brief as the concept allows: length matches complexity, no padding, no recaps of what the user knows.
+- **Change report.** If you created, modified or deleted files, keep referring to them in the text where you describe the changes, and also end the reply with a **Changes** list, one line per file:
+  - **Order:** project files first (`.claude/CLAUDE.md`, `.claude/CLAUDE.project.md`, `.claude/PLAN.md`, `.claude/settings.json`, `.gitignore`), then code files (tests included), then the others.
+  - **Code files:** like git, `` `path` +added −removed `` (`git diff --numstat`; a new file: its line count and `−0`; a deleted file: `+0 −<lines>`, deleted).
+  - **Other files:** `` `path` — created: <what it is or contains> `` or `` `path` — modified: <what changed and what it brings> ``, a few words.
+  - Leave out temporary files in `.claude/tmp/` and `graphify-out/` (updated automatically). No changes → no list.
+  ```
+  **Changes**
+  - `.claude/PLAN.md` — modified: step 2.3 marked as done
+  - `CHANGELOG.md` — modified: entry for step 2.3
+  - `src/tiles.py` +42 −5
+  - `tests/test_tiles.py` +31 −0
+  - `configs/tiles.yaml` — created: tiling parameters (size, overlap)
+  ```
 
 ## 2. Working style
 
@@ -31,7 +44,7 @@ Applies to any request to write, change or fix code. You do it yourself, in this
    - `<file>`: `<function>()` created | modified — <what it does>
    - Tests: <n> added/changed in `<test file>`
    ```
-   Then 2–3 lines to the user, the next step if any, and: "start the next step in a new chat (`/clear`)".
+   Then 2–3 lines to the user, the next step if any, "start the next step in a new chat (`/clear`)", and the **Changes** list (section 1).
 
 Explaining code, answering questions and running existing scripts need none of this.
 

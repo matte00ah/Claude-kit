@@ -2,6 +2,8 @@
 name: plan-project
 description: Builds the project plan in .claude/PLAN.md through an interview in the chat - goal, macro components, and atomic steps each with a precise card (files, functions, inputs and outputs, edge cases, acceptance criteria) so that every step can be implemented later in a short, fresh chat. Also revises the plan or refines single steps. Use it after /setup-project (and /build-graph, if used), or when the user wants to plan, re-plan, or detail a step. Invoked with /plan-project.
 argument-hint: [project description, a change to the plan, or a step ID to refine (optional)]
+model: opus
+effort: high
 ---
 
 # plan-project: atomic steps with precise cards

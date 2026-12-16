@@ -2,6 +2,8 @@
 name: setup-project
 description: Fills in the project parameters in .claude/CLAUDE.project.md interactively in the chat, asking about every field of every section - overview, Python environment (existing, or new and possibly self-contained inside the project), execution and cluster manager, project layout, external paths, tests, results conventions, project conventions. Optionally fills in a single section or field named after the command. Use it as the first step after installing the kit, before /build-graph, or whenever the user wants to set or review project parameters. Invoked with /setup-project.
 argument-hint: [section or field to fill (optional)]
+model: sonnet
+effort: low
 ---
 
 # setup-project: fill in the project parameters

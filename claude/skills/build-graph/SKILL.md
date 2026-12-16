@@ -1,6 +1,8 @@
 ---
 name: build-graph
 description: Sets up graphify and builds, updates or rebuilds the project's knowledge graph with a single command, running on demand the graphify checks that .claude/CLAUDE.md otherwise runs at session start. Use it after /setup-project, or whenever the user wants to install graphify or (re)build the graph without implementing anything. Invoked with /build-graph.
+model: sonnet
+effort: medium
 ---
 
 # build-graph: set up graphify and build the knowledge graph

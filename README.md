@@ -20,7 +20,7 @@ What you get in a project:
 
 ## Installation
 ```bash
-git clone <this-repository-url> claude-kit
+git clone https://github.com/matte00ah/Claude-kit.git claude-kit
 python claude-kit/install.py path/to/your/project
 ```
 
@@ -37,7 +37,7 @@ Everything goes into `.claude/`, so the project root stays clean. Projects insta
 - **`.claude/CLAUDE.project.md`:** every value is kept; only sections and fields added by newer kit versions are inserted, empty;
 - **kit files** (skills, agents, scripts) are replaced by the new version, and the ones the kit no longer ships are removed. If you had edited one of them, your version is first saved in `.claude/kit-backup/<date-time>/`, and the report says so;
 - what the kit installed is recorded in `.claude/.kit-manifest.json`, used by the next update. Running the install twice changes nothing;
-- projects set up with the older multi-agent kit lose `/implement-step`, the `developer` and `test-writer` agents and the test-locking hooks; a copy of the removed files is kept in `.claude/kit-backup/`.
+- projects set up with the older multi-agent kit lose `/implement-step` and the `developer` and `test-writer` agents (the test-locking hooks are kept); a copy of the removed files is kept in `.claude/kit-backup/`.
 
 Then open the project with Claude Code. In the first session Claude checks whether graphify is installed and, if not, asks whether to install it.
 
@@ -57,11 +57,13 @@ You can run `/setup-project` again at any time to review or change the parameter
 Ask in plain words: *"implement step 2.3"*, *"next step"*, or, outside the plan, describe what you want (*"save the matching results as CSV instead of JSON"*). Claude, alone and in the same chat:
 1. reads only the step's card (`python .claude/scripts/plan_step.py show 2.3`) and the code it names; outside the plan, if something that changes the result is unclear, it asks once, with proposed defaults;
 2. writes or extends the tests for every acceptance criterion and edge case, and checks that they fail;
-3. writes the code until they pass, then runs the whole test suite;
-4. reviews its own diff, marks the step as done in the plan and adds a short entry to `CHANGELOG.md`;
-5. tells you the next step, to start in a new chat.
+3. **describes the tests to you in plain words** (what each one checks, no code) and asks you to approve or correct them;
+4. **locks the approved tests**: a hook blocks any change to them while the code is written;
+5. writes the code until they pass, then runs the whole test suite;
+6. reviews its own diff, checks that the tests are intact, unlocks them, marks the step as done in the plan and adds a short entry to `CHANGELOG.md`;
+7. tells you the next step, to start in a new chat.
 
-Existing tests are never weakened to make code pass; they change only when you ask for a different behaviour.
+The approved tests are the contract: if one turns out wrong, Claude stops and asks you before changing it. Existing tests are never weakened to make code pass; they change only when you ask for a different behaviour.
 
 ### Knowledge graph (graphify)
 - **Build.** `/build-graph` builds it on demand; if there is no graph, Claude also builds it at the start of a session. Large projects are built by the `graph-builder` agent in a separate context, so the conversation stays clean. When the build is done, open `graphify-out/graph.html` in a browser to explore your codebase.
@@ -101,6 +103,9 @@ claude-kit/
     ├── skills/plan-project/
     │   ├── SKILL.md               /plan-project: build, revise or refine the plan
     │   └── plan-format.md         format of PLAN.md and of the step cards
+    ├── hooks/
+    │   ├── tdd_lock.py            locks, verifies and unlocks the approved tests (hashes)
+    │   └── protect_tests.py       blocks edits to locked tests
     ├── scripts/
     │   ├── plan_step.py           shows one step's card, the next step, marks steps done
     │   ├── graph_common.py        shared logic for the graph scripts

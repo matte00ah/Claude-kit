@@ -49,15 +49,14 @@ SKIPPED_NAMES = {"__pycache__", "settings.json", "CLAUDE.md", "CLAUDE.project.md
 # Paths relative to .claude/; a folder removes everything inside it.
 LEGACY_KIT_PATHS = [
     "skills/write-spec",
-    # removed when the kit moved to a single-agent workflow (no implement-step chain)
+    # removed when the kit moved to a single-agent workflow (no implement-step chain);
+    # the test-locking hooks were kept and are still shipped in claude/hooks/
     "skills/implement-step",
     "agents/developer.md",
     "agents/test-writer.md",
-    "hooks/protect_tests.py",
-    "hooks/tdd_lock.py",
 ]
 # Hook scripts of older kits: settings.json hook commands that run them are removed on update.
-LEGACY_HOOK_SCRIPTS = ["protect_tests.py", "tdd_lock.py"]
+LEGACY_HOOK_SCRIPTS: list[str] = []
 
 SECTION_RE = re.compile(r"^## ")
 FIELD_RE = re.compile(r"^- ([^:<]+):")
